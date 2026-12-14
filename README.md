@@ -2,7 +2,7 @@
 
 ![The whole show, sped up: tree, snow with Santa flying over, fireplace, lights, candy canes](previews/show.gif)
 
-Imagine a world where Valve still looked after its twenty-year-old game (nineteen, strictly; it turns twenty next October). Every December there would be a proper Smissmas crossover. Razer would ship a festive lighting profile, and your keyboard would glow with Christmas scenes all month while Santa's sleigh buzzed across the F-keys. The moment TF2 took the screen, the board would snap to a tilted TF2 emblem in RED and BLU, because the payload waits for no one.
+Imagine a world where Valve still looked after its twenty-year-old game (nineteen, strictly; it turns twenty next October). Every December there would be a proper Smissmas crossover. Razer would ship a festive lighting profile, and your keyboard would glow with Christmas scenes all month while Santa's sleigh buzzed across the F-keys. The moment TF2 took the screen, the board would snap to RED and BLU, split like a can of Team Spirit paint, because the payload waits for no one.
 
 We don't live in that world, so this is that crossover, made by hand: one Python script for a Razer Huntsman Tournament Edition, plenty of Christmas spirit, and a benchmark of TF2 to work out when to get out of its way.
 
@@ -27,13 +27,13 @@ Over every scene:
 
 ## When TF2 starts
 
-![Candy canes fade into a still, tilted TF2 emblem, then back](previews/tf2.gif)
+![Candy canes fade into a still RED/BLU split, then back](previews/tf2.gif)
 
-While TF2 is on screen, the show steps aside. The board fades to the TF2 emblem in 0.8 seconds and stays still: four orange pieces around a dark hole, with dim RED on the left and BLU on the right so you can still find your keys. The real logo's cross tilts about 8°, which rounds to nothing on six rows of keys, so this one leans 18°. Alt-tab away or quit the game, and Christmas fades back in.
+While TF2 is on screen, the show steps aside. In 0.8 seconds the board fades to a still split, like a can of Team Spirit paint: RED on the left, BLU on the right, and a line leaning 45° between them. Each key takes whichever side its middle falls on, so there are no muddy purple keys along the line. The colours are the paint's own, #B8383B and #5885A2, converted for LEDs: a screen bends its colour values on a gamma curve and the LEDs don't, so the raw values would look washed out. Alt-tab away or quit the game, and Christmas fades back in.
 
-While the logo is up:
+While the split is up:
 
-- No frames are drawn. The logo is re-sent every 15 seconds, which also catches a keyboard that was unplugged.
+- No frames are drawn. The split is re-sent every 15 seconds, which also catches a keyboard that was unplugged.
 - The typing-sparkle hook is removed, so your keystrokes don't pass through this script mid-match.
 - The script uses about 0.16% of one CPU core, against 2 to 3% for the full show.
 
@@ -112,13 +112,13 @@ They are at the top of `christmas.pyw`. Restart the script after changing them.
 | `TYPING_SPARKLES` | `True` | Pressed keys sparkle |
 | `BRIGHTNESS` | `1.0` | 0 to 1 |
 | `FRAME_SECONDS` | `0.04` | Smaller is smoother, for a little more CPU |
-| `TF2_LOGO` | `True` | Step aside for TF2, showing its emblem |
-| `TF2_BUSY` / `TF2_IDLE` | `20` / `16` | TF2's CPU, as % of one core averaged over 6 s, at which the logo comes on and goes off |
+| `TF2_MODE` | `True` | Step aside for TF2, showing the Team Spirit split |
+| `TF2_BUSY` / `TF2_IDLE` | `20` / `16` | TF2's CPU, as % of one core averaged over 6 s, at which the split comes on and goes off |
 
 `fire.log`, next to the script, records problems such as an unplugged keyboard, and every TF2 switch with the reading that caused it:
 
 ```
-2026-12-13 13:53:39,615 TF2 busy (96% of a core): showing its logo
+2026-12-13 13:53:39,615 TF2 busy (96% of a core): Team Spirit
 2026-12-13 14:00:25,995 TF2 has closed: back to Christmas
 ```
 
@@ -134,7 +134,7 @@ python tools\make_previews.py
 
 ## The fine print
 
-Team Fortress 2, TF2 and the TF2 logo are trademarks of Valve Corporation; Razer and Huntsman are trademarks of Razer Inc. This is an unofficial fan project, not affiliated with or endorsed by either company. The emblem is drawn from circles and lines at keyboard resolution; no Valve artwork is included. openrazer-win is a separate project under GPL-2.0-or-later and is installed separately.
+Team Fortress 2 and TF2 are trademarks of Valve Corporation; Razer and Huntsman are trademarks of Razer Inc. This is an unofficial fan project, not affiliated with or endorsed by either company. No Valve artwork is included: the TF2 mode is just two paint colours. openrazer-win is a separate project under GPL-2.0-or-later and is installed separately.
 
 ## License
 

@@ -85,14 +85,14 @@ def tf2_steps_in(xmas):
         now = n / FPS
         if now < busy:
             colours = frozen = show.frame(now)
-        elif now < idle:                # the show waits; the logo fades in over its last frame
+        elif now < idle:                # the show waits; the split fades in over its last frame
             f = min((now - busy) / switch, 1.0)
-            colours = [xmas.mix(a, b, f * f * (3 - 2 * f)) for a, b in zip(frozen, xmas.LOGO)]
+            colours = [xmas.mix(a, b, f * f * (3 - 2 * f)) for a, b in zip(frozen, xmas.SPLIT)]
         else:
             colours = show.frame(now)
             f = (now - idle) / switch
             if f < 1:
-                colours = [xmas.mix(a, b, f * f * (3 - 2 * f)) for a, b in zip(xmas.LOGO, colours)]
+                colours = [xmas.mix(a, b, f * f * (3 - 2 * f)) for a, b in zip(xmas.SPLIT, colours)]
         frames.append(board(xmas, colours))
     return frames
 
@@ -109,7 +109,7 @@ def main():
     xmas = load()
     save(the_show(xmas), os.path.join(folder, 'show.gif'))
     save(tf2_steps_in(xmas), os.path.join(folder, 'tf2.gif'))
-    board(xmas, xmas.LOGO).save(os.path.join(folder, 'tf2-logo.png'))
+    board(xmas, xmas.SPLIT).save(os.path.join(folder, 'tf2-split.png'))
 
 
 if __name__ == '__main__':

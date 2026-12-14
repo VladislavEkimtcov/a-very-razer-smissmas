@@ -16,8 +16,9 @@ Every minute or two Santa's sleigh flies across, Rudolph's nose leading the way
 (more often on Christmas Eve and Christmas Day), and every key you press gives
 off a little gold sparkle.
 
-While TF2 is busy the show steps aside: the board fades to the TF2 emblem and
-stays still, the key watching for the sparkles stops, and all that is left is
+While TF2 is busy the show steps aside: the board fades to a still RED/BLU
+split, like a can of Team Spirit paint, the key watching for the sparkles stops,
+and all that is left is
 one look every 2 s at how much CPU TF2 has had, from the list of processes
 Windows keeps (as Task Manager does; the game is never opened or touched).
 Benchmarked on this PC with fps_max 60: TF2 on screen takes 23-33% of a core
@@ -54,7 +55,7 @@ SLEIGH_SECONDS = (60, 120)  # Santa flies over every 60 to 120 s; None = never
 TYPING_SPARKLES = True      # pressed keys sparkle (presses are only watched, never changed)
 BRIGHTNESS = 1.0            # 0..1
 FRAME_SECONDS = 0.04        # smaller = smoother, for a little more CPU
-TF2_LOGO = True             # step aside for TF2 while it is busy, showing its emblem
+TF2_MODE = True             # step aside for TF2 while it is busy, showing Team Spirit's RED/BLU
 TF2_BUSY = 20               # TF2 is busy once its CPU, averaged over 6 s, reaches this % of a core,
 TF2_IDLE = 16               # and idle again once it falls below this
 # ---------------------------------------------------------------------------
@@ -82,8 +83,9 @@ CANE_RED = (255, 0, 10)
 CANE_WHITE = (235, 215, 210)
 EMBER, MIDDLE, TIP = (180, 0, 0), (255, 60, 0), (255, 170, 0)     # fire.pyw's flame
 BAUBLES = (RED, GOLD, BLUE, PURPLE, WARM_WHITE, PINK)
-TF2_ORANGE = (255, 85, 5)
-TEAM_RED, TEAM_BLU = (46, 10, 10), (15, 28, 50)     # dim, so the keys can still be read
+# Team Spirit paint: RED's #B8383B and BLU's #5885A2, turned from screen values into
+# LED ones (screens bend theirs on a gamma curve; the LEDs don't) at twice the light
+TEAM_SPIRIT_RED, TEAM_SPIRIT_BLU = (244, 20, 22), (50, 120, 184)
 
 # --- the board -------------------------------------------------------------
 # Matrix (row, column) -> the middle of that key, in key widths from the left
@@ -607,30 +609,14 @@ class Typing:
 
 
 # --- stepping aside for TF2 ------------------------------------------------
-def tf2_logo():
-    """TF2's emblem with its cross tilted as on the logo (further, for six rows to
-    show it), between RED's colour on the left and BLU's on the right."""
-    cx, cy, radius = 7.0, 3.0, 3.0              # filling the board top to bottom
-    tilt = math.radians(18)                     # the logo's own is about 8 degrees
-    gap, hole = 0.34, 0.42                      # of the radius: the cross's width, the hole's
-    cos, sin = math.cos(tilt), math.sin(tilt)
-
-    def in_piece(px, py):                       # in one of the four orange pieces?
-        x, y = (px - cx) / radius, (py - cy) / radius
-        across, down = x * cos + y * sin, y * cos - x * sin
-        return hole < math.hypot(x, y) < 1 and abs(across) > gap / 2 and abs(down) > gap / 2
-
-    colours = []
-    for _, _, x, y in KEYS:
-        cover = sum(in_piece(x - 0.5 + (i + 0.5) / 6, y - 0.5 + (j + 0.5) / 6)
-                    for i in range(6) for j in range(6)) / 36
-        cover = clamp((cover - 0.3) / 0.35)     # each key in the emblem or out of it
-        if math.hypot(x - cx, y - cy) <= radius + 0.3:
-            around = (0, 0, 0)
-        else:
-            around = TEAM_RED if x < cx else TEAM_BLU
-        colours.append(dim(mix(around, TF2_ORANGE, cover), BRIGHTNESS))
-    return colours
+def team_spirit():
+    """The board split in two like a can of Team Spirit paint: RED on the left, BLU
+    on the right, the line between them leaning 45 degrees through the middle, like
+    a / .  Each key takes the side its middle is on, so the line stays crisp."""
+    lean = math.tan(math.radians(45))           # from upright; less and the spacebar hides it
+    middle_x, middle_y = WIDTH / 2, HEIGHT / 2
+    return [dim(TEAM_SPIRIT_RED if x - middle_x < (middle_y - y) * lean else TEAM_SPIRIT_BLU,
+                BRIGHTNESS) for _, _, x, y in KEYS]
 
 
 class _ProcessEntry(ctypes.Structure):
@@ -706,7 +692,7 @@ class Tf2Watch:
             average = sum(self._recent) / len(self._recent)
             if not self.busy and average >= TF2_BUSY:
                 self.busy = True
-                log.info('TF2 busy (%.0f%% of a core): showing its logo', average)
+                log.info('TF2 busy (%.0f%% of a core): Team Spirit', average)
             elif self.busy and average < TF2_IDLE:
                 self.busy = False
                 log.info('TF2 idle (%.0f%% of a core): back to Christmas', average)
@@ -725,9 +711,9 @@ class PretendTf2:
         return 4 <= now - self.start < 14
 
 
-LOGO = tf2_logo()
-SWITCH_SECONDS = 0.8        # the fade between the show and the logo
-KEEP_SHOWN = 15             # how often the logo is sent again, which also notices an unplugged board
+SPLIT = team_spirit()
+SWITCH_SECONDS = 0.8        # the fade between the show and the split
+KEEP_SHOWN = 15             # how often the split is sent again, which also notices an unplugged board
 
 
 def play(show, seconds=None, typing=None, game=None, manager=None):
@@ -743,7 +729,7 @@ def play(show, seconds=None, typing=None, game=None, manager=None):
         rows, columns = keyboard.matrix_dimensions
         frame = Frame(rows, columns)
         shown, sent = None, 0.0         # the colours on the board, and when they were sent
-        aside = None                    # showing TF2's logo?  None until the first look
+        aside = None                    # stepped aside for TF2?  None until the first look
         fade = None                     # (colours faded from, when the fade began)
         end = None if seconds is None else time.monotonic() + seconds
         while end is None or time.monotonic() < end:
@@ -755,10 +741,10 @@ def play(show, seconds=None, typing=None, game=None, manager=None):
                 if typing:
                     typing.pause() if busy else typing.resume()
             if aside:
-                if fade is None and now - sent < KEEP_SHOWN:    # the logo stands still
+                if fade is None and now - sent < KEEP_SHOWN:    # the split stands still
                     time.sleep(clamp(min(game.due, sent + KEEP_SHOWN) - now, 0.05, 2.0))
                     continue
-                colours = LOGO
+                colours = SPLIT
             else:
                 colours = show.frame(now, typing.take() if typing else ())
             if fade:
@@ -787,7 +773,7 @@ def main():
         show = Show([name for name in args[1:] if name in SCENE_TYPES] or SCENES)
         if 'sleigh' in args[1:]:
             show.next_sleigh = time.monotonic() + 2
-        game = PretendTf2() if 'tf2' in args[1:] else Tf2Watch() if TF2_LOGO else None
+        game = PretendTf2() if 'tf2' in args[1:] else Tf2Watch() if TF2_MODE else None
         play(show, float(args[0]), typing, game)
         return
     kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
@@ -795,7 +781,7 @@ def main():
     if ctypes.get_last_error() == 183:      # already running
         return
     show = Show()
-    game = Tf2Watch() if TF2_LOGO else None
+    game = Tf2Watch() if TF2_MODE else None
     last_error = None
     while mutex:
         try:
