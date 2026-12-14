@@ -1,4 +1,4 @@
-# A Very Razer Smissmass
+# A Very Razer Smissmas
 
 ![The whole show, sped up: tree, snow with Santa flying over, fireplace, lights, candy canes](previews/show.gif)
 
@@ -135,3 +135,7 @@ python tools\make_previews.py
 ## The fine print
 
 Team Fortress 2, TF2 and the TF2 logo are trademarks of Valve Corporation; Razer and Huntsman are trademarks of Razer Inc. This is an unofficial fan project, not affiliated with or endorsed by either company. The emblem is drawn from circles and lines at keyboard resolution; no Valve artwork is included. openrazer-win is a separate project under GPL-2.0-or-later and is installed separately.
+
+## License
+
+[MIT](LICENSE). Use it, change it and share it as you like. It comes as is, with no warranty: if your keyboard, your PC or your K/D ratio suffers, nobody here is at fault.
